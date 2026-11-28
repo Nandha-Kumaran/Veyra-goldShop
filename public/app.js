@@ -1,0 +1,378 @@
+(() => {
+  'use strict';
+  const S = window.SHOP;
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const rupees = n => '₹' + Math.round(n).toLocaleString('en-IN');
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ---------- time, always in the shop's time zone ---------- */
+  const fmtParts = new Intl.DateTimeFormat('en-GB', { timeZone: S.timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  function shopNow() {
+    const p = Object.fromEntries(fmtParts.formatToParts(new Date()).map(x => [x.type, x.value]));
+    const ymd = `${p.year}-${p.month}-${p.day}`;
+    return { ymd, mins: +p.hour * 60 + +p.minute, dow: dowOf(ymd) };
+  }
+  const toUTC = ymd => { const [y, m, d] = ymd.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
+  const dowOf = ymd => toUTC(ymd).getUTCDay();
+  const addDays = (ymd, n) => { const d = toUTC(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const niceDate = ymd => { const d = toUTC(ymd); return `${DAYS[d.getUTCDay()].slice(0, 3)} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+  const fmtTime = m => { const h = Math.floor(m / 60), mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`; };
+  const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const ceilTo = (m, step) => Math.ceil(m / step) * step;
+
+  /* ---------- open status and hours table ---------- */
+  function renderStatus() {
+    const now = shopNow(), el = $('#status'), h = S.hours[now.dow];
+    let txt, open = false;
+    if (h && now.mins >= h[0] && now.mins < h[1]) {
+      open = true;
+      txt = `Open now · closes at ${fmtTime(h[1])}`;
+    } else if (h && now.mins < h[0]) {
+      txt = `Closed · opens today at ${fmtTime(h[0])}`;
+    } else {
+      for (let i = 1; i <= 7; i++) {
+        const nh = S.hours[(now.dow + i) % 7];
+        if (nh) { txt = `Closed · opens ${i === 1 ? 'tomorrow' : DAYS[(now.dow + i) % 7]} at ${fmtTime(nh[0])}`; break; }
+      }
+    }
+    el.className = 'status ' + (open ? 'open' : 'closed');
+    el.querySelector('span').textContent = txt;
+  }
+  function renderHours() {
+    const today = shopNow().dow;
+    $('#hours').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => {
+      const h = S.hours[d];
+      return `<tr${d === today ? ' class="today" aria-current="date"' : ''}><th scope="row">${DAYS[d]}${d === today ? ' <span class="sr">(today)</span>' : ''}</th><td>${h ? `${fmtTime(h[0])} – ${fmtTime(h[1])}` : 'Closed'}</td></tr>`;
+    }).join('');
+  }
+
+  /* ---------- pricing ---------- */
+  const PURITY = { k24: '24K', k22: '22K', k18: '18K' };
+  const FINENESS = { k24: '999', k22: '916', k18: '750' };
+  function breakdown(weight, purity, making, stones = 0) {
+    if (!S.rates) return null;
+    const gold = Math.round(weight * S.rates[purity]);
+    const mk = Math.round(gold * making);
+    const gst = Math.round((gold + mk + stones) * S.gst);
+    return { gold, making: mk, stones, gst, total: gold + mk + stones + gst };
+  }
+  const bdRows = (b, weight, purity, making) =>
+    `<dt>Gold, ${weight.toFixed(2)} g × ${rupees(S.rates[purity])}</dt><dd>${rupees(b.gold)}</dd>` +
+    `<dt>Making charge, ${Math.round(making * 100)}%</dt><dd>${rupees(b.making)}</dd>` +
+    (b.stones ? `<dt>Stones</dt><dd>${rupees(b.stones)}</dd>` : '') +
+    `<dt>GST, ${Math.round(S.gst * 100)}%</dt><dd>${rupees(b.gst)}</dd>` +
+    `<dt class="tot">Total</dt><dd class="tot" data-testid="breakdown-total">${rupees(b.total)}</dd>`;
+
+  /* ---------- rates and calculator ---------- */
+  const fmtStamp = iso => {
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    const p = Object.fromEntries(fmtParts.formatToParts(d).map(x => [x.type, x.value]));
+    return `${niceDate(`${p.year}-${p.month}-${p.day}`)}, ${fmtTime(+p.hour * 60 + +p.minute)}`;
+  };
+  async function getRate(url) {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const r = await res.json();
+    const k22 = Number(r.k22);
+    if (!(k22 > 1000 && k22 < 100000)) throw new Error('bad rate');
+    return { k22, updated: r.updated, source: r.source || 'shop' };
+  }
+  async function loadRates() {
+    let r = null;
+    for (const url of [S.ratesUrl, S.fallbackRatesUrl]) {
+      if (!url) continue;
+      try { r = await getRate(url); break; } catch (e) { /* try the next source */ }
+    }
+    // 24K and 18K follow from the 22K (916) rate by fineness, for old gold estimates
+    S.rates = r && { ...r, k24: Math.round(r.k22 * 24 / 22), k18: Math.round(r.k22 * 750 / 916) };
+  }
+  function renderRates() {
+    const box = $('#rateBox');
+    if (!S.rates) {
+      box.innerHTML = `<p class="rate-down" data-testid="rate-unavailable">Today's rate isn't available right now. Please call or WhatsApp the shop for the rate.</p>`;
+      $('#ratesAsOf').textContent = '';
+      return;
+    }
+    const stamp = fmtStamp(S.rates.updated);
+    $('#ratesAsOf').textContent = stamp ? `Updated ${stamp}. Every price on this page follows this rate.` : 'Every price on this page follows this rate.';
+    box.innerHTML = `<div class="rate-main"><small>22K gold (916), per gram</small><b data-testid="rate-k22">${rupees(S.rates.k22)}</b></div><div class="rate-sub"><small>1 sovereign (8 g)</small><b data-testid="rate-sovereign">${rupees(S.rates.k22 * 8)}</b></div>`;
+  }
+  function renderCalc() {
+    const w = parseFloat($('#cWeight').value), p = 'k22', m = parseFloat($('#cMaking').value);
+    if (!S.rates) { $('#calcOut').innerHTML = '<dt>The calculator needs today\'s rate, which isn\'t available right now.</dt><dd></dd>'; return; }
+    if (!(w > 0) || w > 1000) { $('#calcOut').innerHTML = '<dt>Enter a weight between 0.1 g and 1,000 g.</dt><dd></dd>'; return; }
+    $('#calcOut').innerHTML = bdRows(breakdown(w, p, m), w, p, m);
+  }
+  ['cWeight', 'cMaking'].forEach(id => $('#' + id).addEventListener('input', renderCalc));
+  $('#calcForm').addEventListener('submit', e => e.preventDefault());
+
+  /* ---------- catalogue ---------- */
+  const ICONS = {
+    necklace: '<path d="M14 10c4 34 52 34 56 0" fill="none" stroke="url(#ga)" stroke-width="4" stroke-linecap="round"/><path d="M20 14c5 24 39 24 44 0" fill="none" stroke="url(#ga)" stroke-width="2" stroke-dasharray="1.5 5" stroke-linecap="round"/><path d="M42 38c-6 0-9 4-9 9 0 6 9 12 9 12s9-6 9-12c0-5-3-9-9-9z" fill="url(#ga)"/><circle cx="42" cy="47" r="3.5" fill="#7a1f2e"/>',
+    choker: '<path d="M12 18c8 18 52 18 60 0" fill="none" stroke="url(#ga)" stroke-width="9" stroke-linecap="round"/><g fill="#a3243a"><circle cx="24" cy="27" r="3"/><circle cx="34" cy="31" r="3"/><circle cx="42" cy="32" r="3.4"/><circle cx="50" cy="31" r="3"/><circle cx="60" cy="27" r="3"/></g><path d="M38 36l4 12 4-12z" fill="url(#ga)"/>',
+    pendant: '<path d="M18 8c4 24 44 24 48 0" fill="none" stroke="url(#ga)" stroke-width="1.6"/><path d="M42 26c-8 6-10 16-0 26 10-10 8-20 0-26z" fill="url(#ga)"/><path d="M42 30v18" stroke="#9c6b1d" stroke-width="1.2"/>',
+    bangle: '<ellipse cx="36" cy="34" rx="22" ry="14" fill="none" stroke="url(#ga)" stroke-width="6"/><ellipse cx="48" cy="30" rx="22" ry="14" fill="none" stroke="url(#ga)" stroke-width="6" opacity=".85"/>',
+    jhumka: '<g fill="url(#ga)"><circle cx="30" cy="12" r="5"/><path d="M30 17v6"/><path d="M18 40c0-10 5-16 12-16s12 6 12 16z"/><circle cx="54" cy="12" r="5"/><path d="M42 40c0-10 5-16 12-16s12 6 12 16z"/></g><g fill="#7a1f2e"><circle cx="20" cy="44" r="2"/><circle cx="30" cy="45" r="2"/><circle cx="40" cy="44" r="2"/><circle cx="44" cy="44" r="2"/><circle cx="54" cy="45" r="2"/><circle cx="64" cy="44" r="2"/></g><path d="M30 17v8M54 17v8" stroke="url(#ga)" stroke-width="2"/>',
+    stud: '<g fill="url(#ga)"><circle cx="28" cy="30" r="10"/><circle cx="56" cy="30" r="10"/></g><g fill="#fff6d8"><circle cx="28" cy="30" r="4"/><circle cx="56" cy="30" r="4"/></g>',
+    ring: '<ellipse cx="42" cy="38" rx="20" ry="16" fill="none" stroke="url(#ga)" stroke-width="6"/><path d="M34 18h16l-4 6h-8z" fill="url(#ga)"/><circle cx="42" cy="16" r="6" fill="#2f6fb3"/><circle cx="40" cy="14" r="2" fill="#cfe3ff"/>',
+    chain: '<g fill="none" stroke="url(#ga)" stroke-width="3.4">' + Array.from({ length: 7 }, (_, i) => `<ellipse cx="${14 + i * 9.5}" cy="${30 + Math.sin(i / 6 * Math.PI) * 12}" rx="6" ry="4" transform="rotate(${i % 2 ? 30 : -30} ${14 + i * 9.5} ${30 + Math.sin(i / 6 * Math.PI) * 12})"/>`).join('') + '</g>',
+    coin: '<circle cx="42" cy="32" r="22" fill="url(#ga)"/><circle cx="42" cy="32" r="17" fill="none" stroke="#9c6b1d" stroke-width="1.4"/><text x="42" y="37" text-anchor="middle" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#6d4a0f">999</text>'
+  };
+  const GRAD = '<defs><linearGradient id="ga" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f7e2a1"/><stop offset=".55" stop-color="#d9a640"/><stop offset="1" stop-color="#9c6b1d"/></linearGradient></defs>';
+  const TAGS = { bridal: 'Bridal', light: 'Lightweight' };
+  let priced = [], byId = {};
+  function priceItems() {
+    priced = S.items.map((it, i) => ({ purity: 'k22', ...it, order: i, b: breakdown(it.weight, it.purity || 'k22', it.making, it.stones) }));
+    byId = Object.fromEntries(priced.map(i => [i.id, i]));
+  }
+  priceItems();
+  const state = { cat: 'all', sort: 'featured' };
+  const SAVED_KEY = 'pj-saved-v1';
+  let saved = [];
+  try { saved = (JSON.parse(localStorage.getItem(SAVED_KEY)) || []).filter(id => byId[id]); } catch { saved = []; }
+
+  function renderCats() {
+    const cats = [{ id: 'all', name: 'All' }, ...S.categories];
+    $('#cats').innerHTML = cats.map(c => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id === state.cat}" tabindex="${c.id === state.cat ? 0 : -1}">${esc(c.name)}</button>`).join('');
+  }
+  const heart = it => `<button type="button" class="heart" data-save="${it.id}" aria-pressed="${saved.includes(it.id)}" aria-label="Save ${esc(it.name)}" data-testid="save-${it.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>`;
+  function renderGrid() {
+    let list = priced.filter(it => (state.cat === 'all' || it.cat === state.cat) );
+    const tot = x => x.b ? x.b.total : x.weight;
+    const sorts = { featured: (a, b) => a.order - b.order, 'price-asc': (a, b) => tot(a) - tot(b), 'price-desc': (a, b) => tot(b) - tot(a), 'weight-asc': (a, b) => a.weight - b.weight };
+    list = list.sort(sorts[state.sort]);
+    $('#grid').innerHTML = list.map(it => `<li class="piece" data-testid="piece" data-id="${it.id}">
+      <div class="ic" aria-hidden="true"><svg viewBox="0 0 84 64">${GRAD}${ICONS[it.icon]}</svg></div>
+      ${heart(it)}
+      <div><h3>${esc(it.name)}</h3><p class="spec">22K (916) · ${it.weight.toFixed(2)} g${it.stones ? ' · with stones' : ''}</p></div>
+      <div class="tags"><span class="tag hm">BIS hallmark</span>${it.tags.map(t => `<span class="tag ${t}">${TAGS[t]}</span>`).join('')}</div>
+      ${it.b ? `<div class="price-row"><span class="price" data-testid="price">${rupees(it.b.total)}</span><span class="spec">incl. GST</span></div>
+      <details class="why"><summary>How this price is made</summary><dl class="bd">${bdRows(it.b, it.weight, it.purity, it.making)}</dl></details>` : `<div class="price-row"><span class="price small" data-testid="price">${S.rates === undefined ? 'Loading today\'s price…' : 'Price on request'}</span></div>`}
+    </li>`).join('');
+    $('#gridEmpty').hidden = list.length > 0;
+    $('#gridCount').textContent = `${list.length} ${list.length === 1 ? 'piece' : 'pieces'} shown`;
+  }
+  $('#cats').addEventListener('click', e => {
+    const b = e.target.closest('[data-cat]'); if (!b) return;
+    state.cat = b.dataset.cat; renderCats(); renderGrid();
+    $(`#cats [data-cat="${state.cat}"]`).focus();
+  });
+  $('#cats').addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const tabs = [...$('#cats').children], i = tabs.indexOf(document.activeElement);
+    tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].click();
+  });
+  $('#fSort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+
+  /* ---------- saved pieces ---------- */
+  const savedTotal = () => saved.reduce((a, id) => a + (byId[id].b ? byId[id].b.total : 0), 0);
+  function persist() { try { localStorage.setItem(SAVED_KEY, JSON.stringify(saved)); } catch { /* private mode */ } }
+  function toggleSave(id) {
+    const on = !saved.includes(id);
+    saved = on ? [...saved, id] : saved.filter(x => x !== id);
+    persist();
+    document.querySelectorAll(`[data-save="${id}"]`).forEach(b => b.setAttribute('aria-pressed', on));
+    renderBag();
+    toast(on ? `${byId[id].name} saved` : `${byId[id].name} removed`);
+    const btn = $('#bagBtn'); btn.classList.remove('bump'); void btn.offsetWidth; btn.classList.add('bump');
+  }
+  document.addEventListener('click', e => {
+    const s = e.target.closest('[data-save]'); if (s) { toggleSave(s.dataset.save); return; }
+    const r = e.target.closest('[data-unsave]'); if (r) { toggleSave(r.dataset.unsave); (saved.length ? $('#bagList [data-unsave]') : $('#bagClose')).focus(); }
+  });
+  function renderBag() {
+    $('#bagCount').textContent = saved.length;
+    $('#bagList').innerHTML = saved.map(id => { const it = byId[id]; return `<li data-testid="saved-line" data-id="${id}"><div class="nm"><b>${esc(it.name)}</b><span>${PURITY[it.purity]} · ${it.weight.toFixed(2)} g${it.b ? ' · ' + rupees(it.b.total) : ''}</span></div><button type="button" class="x" data-unsave="${id}" aria-label="Remove ${esc(it.name)}">&times;</button></li>`; }).join('');
+    $('#bagEmpty').hidden = saved.length > 0;
+    $('#holdForm').hidden = saved.length === 0;
+    $('#bagTotal').textContent = rupees(savedTotal());
+  }
+
+  let lastFocus = null, closeT, focusT;
+  function openBag() {
+    lastFocus = document.activeElement;
+    $('#holdDone').hidden = true; $('#bagBody').hidden = false;
+    renderBag(); renderHoldSlots();
+    const bagEl = $('#bag'), scrim = $('#scrim');
+    bagEl.hidden = false; scrim.hidden = false;
+    clearTimeout(closeT);
+    void bagEl.offsetWidth; // let the slide-in transition start from off-screen
+    bagEl.classList.add('on'); scrim.classList.add('on');
+    $('#bagBtn').setAttribute('aria-expanded', 'true');
+    document.body.style.overflow = 'hidden';
+    focusT = setTimeout(() => $('#bagClose').focus(), 50);
+  }
+  function closeBag() {
+    const bagEl = $('#bag'), scrim = $('#scrim');
+    bagEl.classList.remove('on'); scrim.classList.remove('on');
+    $('#bagBtn').setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+    clearTimeout(closeT); clearTimeout(focusT);
+    closeT = setTimeout(() => { bagEl.hidden = true; scrim.hidden = true; }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 300);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  $('#bagBtn').addEventListener('click', openBag);
+  $('#bagClose').addEventListener('click', closeBag);
+  $('#scrim').addEventListener('click', closeBag);
+  document.addEventListener('keydown', e => {
+    if (!$('#bag').classList.contains('on')) return;
+    if (e.key === 'Escape') { closeBag(); return; }
+    if (e.key === 'Tab') {
+      const f = [...$('#bag').querySelectorAll('button,input,select,textarea,[tabindex="-1"]:not([hidden])')].filter(x => !x.disabled && x.offsetParent !== null && x.tabIndex >= 0);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+
+  /* ---------- visit slots (shared by both forms) ---------- */
+  const LEAD = 60, STEP = 30;
+  function slotsFor(ymd) {
+    const now = shopNow(), h = S.hours[dowOf(ymd)];
+    if (!h) return null;
+    let start = h[0];
+    if (ymd === now.ymd) start = Math.max(start, ceilTo(now.mins + LEAD, STEP));
+    const out = [];
+    for (let m = start; m <= h[1] - STEP; m += STEP) out.push(m);
+    return out;
+  }
+  function renderHoldSlots() {
+    const sel = $('#hSlot'), keep = sel.value, today = shopNow().ymd;
+    let html = '<option value="">Choose a time</option>', days = 0;
+    for (let i = 0; i < 10 && days < 3; i++) {
+      const ymd = addDays(today, i), s = slotsFor(ymd);
+      if (!s || !s.length) continue;
+      days++;
+      const label = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : niceDate(ymd);
+      html += `<optgroup label="${label}">${s.map(m => `<option value="${ymd} ${hhmm(m)}">${label}, ${fmtTime(m)}</option>`).join('')}</optgroup>`;
+    }
+    sel.innerHTML = html;
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  }
+  /* ---------- validation helpers ---------- */
+  const PHONE = /^(?:\+?91[\s-]?|0)?[6-9]\d{9}$/;
+  const cleanPhone = v => v.replace(/[\s-]/g, '');
+  function setErr(input, msg) {
+    const err = document.getElementById(input.id + 'Err');
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    if (err) { err.textContent = msg || ''; if (msg) input.setAttribute('aria-describedby', err.id); else input.removeAttribute('aria-describedby'); }
+    return !msg;
+  }
+  const checkName = el => setErr(el, el.value.trim().length < 2 ? 'Please enter your name.' : '');
+  const checkPhone = el => setErr(el, !el.value.trim() ? 'Please enter your mobile number.' : !PHONE.test(cleanPhone(el.value.trim())) ? 'Enter a 10-digit Indian mobile number, like 98765 43210.' : '');
+  // Enquiries go to the shop on WhatsApp: the visitor taps Send in their own WhatsApp.
+  function sendBlock(text) {
+    const wa = S.contact && S.contact.whatsapp;
+    if (!wa) return '<p class="fine" data-testid="send-pending">Preview: this request will go to the shop on WhatsApp once their number is added.</p>';
+    return `<a class="btn primary" data-testid="send-whatsapp" href="https://wa.me/${encodeURIComponent(wa)}?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Send on WhatsApp</a><p class="fine">Tap Send in WhatsApp to confirm. The shop will reply to you there.</p>`;
+  }
+  const tick = '<div class="tick" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>';
+
+  $('#holdForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const slot = $('#hSlot'), name = $('#hName'), phone = $('#hPhone');
+    const ok = [setErr(slot, slot.value ? '' : 'Please choose a visit time.'), checkName(name), checkPhone(phone)];
+    if (ok.includes(false)) { $('#holdForm [aria-invalid=true]').focus(); return; }
+    const label = slot.options[slot.selectedIndex].text, n = saved.length;
+    $('#holdDone').innerHTML = `${tick}<h3>Almost done</h3><p>Thanks, ${esc(name.value.trim())}. ${n} ${n === 1 ? 'piece' : 'pieces'} will be kept ready for your visit <strong>${esc(label.replace(/^(\w)/, c => c.toLowerCase()))}</strong>.</p>${sendBlock(`Hello ${S.name}, please keep these pieces ready for my visit ${label.toLowerCase()}:\n${saved.map(id => `- ${byId[id].name} (${byId[id].weight.toFixed(2)} g)`).join('\n')}\nName: ${name.value.trim()}\nMobile: ${phone.value.trim()}`)}<button type="button" class="btn ghost" id="holdClose">Back to the collection</button>`;
+    $('#holdForm').reset();
+    $('#bagBody').hidden = true; $('#holdDone').hidden = false; $('#holdDone').focus();
+    $('#holdClose').addEventListener('click', closeBag);
+  });
+  ['hName', 'hPhone'].forEach(id => $('#' + id).addEventListener('blur', e => { if (e.target.value) (id === 'hName' ? checkName : checkPhone)(e.target); }));
+
+  /* ---------- old gold estimate ---------- */
+  const KARAT = { 24: 'k24', 22: 'k22', 18: 'k18' };
+  const round10 = n => Math.round(n / 10) * 10;
+  function renderOld() {
+    const wEl = $('#gWeight'), w = parseFloat(wEl.value), p = $('#gPurity').value;
+    const mode = document.querySelector('input[name=mode]:checked').value, f = S.buyback[mode], out = $('#oldOut');
+    if (!wEl.value) { setErr(wEl, ''); out.innerHTML = '<span>Enter a weight to see an estimate.</span>'; return; }
+    if (!(w > 0) || w > 2000) { setErr(wEl, 'Enter a weight between 0.1 g and 2,000 g.'); out.innerHTML = '<span>Enter a weight to see an estimate.</span>'; return; }
+    setErr(wEl, '');
+    if (!S.rates) { out.innerHTML = '<span>Estimates need today\'s rate, which isn\'t available right now. Please call the shop.</span>'; return; }
+    const verb = mode === 'cash' ? 'You would receive about' : 'Exchange value about';
+    if (p === 'unknown') {
+      const lo = round10(w * S.rates.k18 * f), hi = round10(w * S.rates.k22 * f);
+      out.innerHTML = `<span>${verb}</span><b data-testid="estimate-value">${rupees(lo)} to ${rupees(hi)}</b><span>The exact figure depends on the purity test, done in front of you.</span>`;
+    } else {
+      const v = round10(w * S.rates[KARAT[p]] * f);
+      out.innerHTML = `<span>${verb}</span><b data-testid="estimate-value">${rupees(v)}</b><span>${w.toFixed(2)} g at ${rupees(S.rates[KARAT[p]])} a gram${mode === 'cash' ? `, less ${Math.round((1 - S.buyback.cash) * 100)}%` : ''}. Final value after a purity test. Stones and wax are not counted.</span>`;
+    }
+  }
+  $('#oldForm').addEventListener('input', renderOld);
+  $('#oldForm').addEventListener('submit', e => e.preventDefault());
+
+  /* ---------- visit booking ---------- */
+  function validDate(ymd) {
+    const today = shopNow().ymd;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return 'Please pick a date.';
+    if (ymd < today) return 'That date has passed. Please pick another.';
+    if (ymd > addDays(today, 30)) return 'We take bookings up to 30 days ahead.';
+    if (!S.hours[dowOf(ymd)]) return `We're closed on ${DAYS[dowOf(ymd)]}s. Please pick another day.`;
+    return '';
+  }
+  function renderBookingTimes() {
+    const d = $('#bDate'), sel = $('#bTime'), keep = sel.value;
+    const err = d.value ? validDate(d.value) : '';
+    setErr(d, err);
+    if (!d.value || err) { sel.innerHTML = `<option value="">${d.value ? 'No times for that date' : 'Pick a date first'}</option>`; return; }
+    const slots = slotsFor(d.value);
+    if (!slots.length) { setErr(d, 'No visits left today. Please pick another date.'); sel.innerHTML = '<option value="">No times for that date</option>'; return; }
+    sel.innerHTML = '<option value="">Choose a time</option>' + slots.map(m => `<option value="${hhmm(m)}">${fmtTime(m)}</option>`).join('');
+    if (slots.some(m => hhmm(m) === keep)) sel.value = keep;
+    setErr(sel, '');
+  }
+  function initBookingDate() { const today = shopNow().ymd, d = $('#bDate'); d.min = today; d.max = addDays(today, 30); }
+  $('#bDate').addEventListener('change', renderBookingTimes);
+  $('#bTime').addEventListener('change', e => setErr(e.target, ''));
+  ['bName', 'bPhone'].forEach(id => $('#' + id).addEventListener('blur', e => { if (e.target.value) (id === 'bName' ? checkName : checkPhone)(e.target); }));
+  $('#bookForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const d = $('#bDate'), t = $('#bTime'), name = $('#bName'), phone = $('#bPhone'), reason = $('#bReason');
+    const dErr = validDate(d.value);
+    const ok = [setErr(d, dErr), setErr(t, !dErr && !t.value ? 'Please choose a time.' : ''), checkName(name), checkPhone(phone)];
+    if (ok.includes(false)) { $('#bookForm [aria-invalid=true]').focus(); return; }
+    const [hh, mm] = t.value.split(':').map(Number);
+    const when = `${niceDate(d.value)} at ${fmtTime(hh * 60 + mm)}`;
+    const what = reason.options[reason.selectedIndex].text.toLowerCase();
+    const done = $('#bookDone');
+    done.innerHTML = `${tick}<h3>Almost done</h3><p>Thanks, ${esc(name.value.trim())}. We'll see you on <strong>${when}</strong> to ${esc(what)}.</p>${sendBlock(`Hello ${S.name}, I'd like to visit on ${when} to ${what}.\nName: ${name.value.trim()}\nMobile: ${phone.value.trim()}`)}<button type="button" class="linkish" id="bookAgain">Book another visit</button>`;
+    $('#bookForm').hidden = true; done.hidden = false; done.focus();
+    $('#bookAgain').addEventListener('click', () => {
+      $('#bookForm').reset(); renderBookingTimes();
+      done.hidden = true; $('#bookForm').hidden = false; d.focus();
+    });
+  });
+
+  /* ---------- contact ---------- */
+  function renderContact() {
+    const c = S.contact || {};
+    const lines = [];
+    lines.push(c.address ? `<p data-testid="address">${esc(c.address)}</p>` : '<p class="todo" data-testid="address">Address to be added.</p>');
+    const links = [];
+    if (c.phone) links.push(`<a class="btn ghost" href="tel:${esc(c.phone.replace(/\s/g, ''))}">Call ${esc(c.phone)}</a>`);
+    if (c.whatsapp) links.push(`<a class="btn primary" href="https://wa.me/${esc(c.whatsapp)}" rel="noopener">WhatsApp us</a>`);
+    if (c.mapsUrl) links.push(`<a class="btn ghost" href="${esc(c.mapsUrl)}" rel="noopener">Directions</a>`);
+    if (links.length) lines.push(`<div class="acts">${links.join('')}</div>`);
+    $('#contact').innerHTML = lines.join('');
+  }
+
+  /* ---------- misc ---------- */
+  let tT;
+  function toast(msg) {
+    const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+    clearTimeout(tT); tT = setTimeout(() => el.classList.remove('on'), 2200);
+  }
+  const top = $('#top');
+  addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+  function tickClock() { renderStatus(); renderHours(); initBookingDate(); }
+  renderContact(); renderCats(); renderGrid(); renderBag(); tickClock(); renderBookingTimes();
+  loadRates().then(() => { priceItems(); renderRates(); renderCalc(); renderGrid(); renderBag(); renderOld(); document.body.dataset.rates = S.rates ? 'ready' : 'unavailable'; });
+  setInterval(tickClock, 60000);
+})();

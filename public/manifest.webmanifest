@@ -1,0 +1,9 @@
+{
+  "name": "EN Mathura Gold Jewellery",
+  "short_name": "EN Mathura",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0907",
+  "theme_color": "#0b0907",
+  "icons": [{ "src": "/assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Set today's rate · EN Mathura Gold Jewellery</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="admin">
+<main class="band">
+  <div class="wrap admin-in">
+    <img src="/assets/mark-128.webp" width="72" height="72" alt="EN Mathura Gold Jewellery" class="admin-logo">
+    <h1>Today's 22K rate</h1>
+    <p class="lead" id="now" aria-live="polite" data-testid="admin-current">Loading the current rate&hellip;</p>
+
+    <form class="card form" id="rateForm" novalidate data-testid="admin-form">
+      <div class="field"><label for="pin">Shop PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" required data-testid="admin-pin"></div>
+      <div class="field"><label for="k22">Our 22K rate per gram (₹)</label><input id="k22" type="number" inputmode="numeric" min="1000" max="100000" step="1" placeholder="e.g. 11635" data-testid="admin-rate"></div>
+      <button class="btn primary wide" type="submit" data-testid="admin-set">Set today's rate</button>
+      <button class="btn ghost wide" type="button" id="clear" data-testid="admin-clear">Use the market rate instead</button>
+      <p class="err" id="msg" role="alert" data-testid="admin-msg"></p>
+      <p class="fine">Your rate shows on the website until midnight. After that the site goes back to the market rate until you set a new one.</p>
+    </form>
+    <p class="fine"><a href="/">Back to the website</a></p>
+  </div>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "en-mathura-gold-jewellery",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Website for EN Mathura Gold Jewellery: 22K gold priced at today's rate.",
+  "author": "Nandha Kumar, Founder of VEYRA",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node tests/serve.js",
+    "dev": "npx wrangler pages dev public --kv RATES",
+    "test": "npm run test:unit && playwright test",
+    "test:unit": "node --test unit/*.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0"
+  }
+}

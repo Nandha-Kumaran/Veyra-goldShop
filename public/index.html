@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EN Mathura Gold Jewellery · 22K gold at today's rate</title>
+<meta name="description" content="EN Mathura Gold Jewellery: 916 hallmarked 22K gold jewellery priced at today's gold rate, with old gold exchange and easy visit booking.">
+<meta name="theme-color" content="#0b0907">
+<meta property="og:title" content="EN Mathura Gold Jewellery">
+<meta property="og:description" content="916 hallmarked 22K gold jewellery priced at today's gold rate, with old gold exchange and easy visit booking.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/assets/logo.png">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="demo-bar" role="note" data-testid="preview-bar">
+  <span><strong>Preview.</strong> Shop details, hours and catalogue are placeholders until EN Mathura confirms them.</span>
+</div>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#main" aria-label="EN Mathura Gold Jewellery, home">
+      <img src="/assets/mark-128.webp" width="44" height="44" alt="">
+      <span>Mathura <small>Gold Jewellery</small></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#rates">Gold rate</a>
+      <a href="#shop">Collection</a>
+      <a href="#sell">Sell or exchange</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <button class="bag-btn" id="bagBtn" type="button" aria-controls="bag" aria-expanded="false" data-testid="wishlist-button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span class="sr">Saved pieces,</span><span class="bag-count" id="bagCount" data-testid="wishlist-count">0</span>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+        <p class="status" id="status" data-testid="open-status" aria-live="polite"><i></i><span>Checking today's hours&hellip;</span></p>
+        <h1>916 gold, priced at today's rate.</h1>
+        <p class="lead">Hallmarked 22K gold jewellery. Every price on this site follows today's 22K gold rate and shows the gold value, making charge and GST, line by line.</p>
+        <div class="acts">
+          <a class="btn primary" href="#shop">See the collection</a>
+          <a class="btn ghost" href="#sell">Exchange old gold</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <picture><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" width="640" height="640" alt="EN Mathura Gold Jewellery logo"></picture>
+      </div>
+    </div>
+  </section>
+
+  <section class="band rates-band" id="rates" aria-labelledby="rates-h">
+    <div class="wrap">
+      <div class="sec-head light">
+        <h2 id="rates-h">Today's gold rate</h2>
+        <p id="ratesAsOf" data-testid="rates-as-of"></p>
+      </div>
+      <div class="rate-box" id="rateBox" aria-live="polite"><p class="rate-down">Loading today's rate&hellip;</p></div>
+
+      <form class="card calc" id="calcForm" aria-labelledby="calc-h" data-testid="price-calculator">
+        <h3 id="calc-h">Work out a 22K jewellery price</h3>
+        <div class="row2">
+          <div class="field"><label for="cWeight">Weight in grams</label><input id="cWeight" type="number" inputmode="decimal" min="0.1" max="1000" step="0.01" value="10" data-testid="calc-weight"></div>
+          <div class="field"><label for="cMaking">Making charge</label><select id="cMaking" data-testid="calc-making"><option value="0.08">8%, plain</option><option value="0.12" selected>12%, standard</option><option value="0.16">16%, temple work</option></select></div>
+        </div>
+        <dl class="bd" id="calcOut" aria-live="polite" data-testid="calc-breakdown"></dl>
+      </form>
+    </div>
+  </section>
+
+  <section class="band" id="shop" aria-labelledby="shop-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="shop-h">The collection</h2>
+        <p>All pieces are 22K (916) and priced at today's rate. Save the ones you like and we'll have them ready at the counter when you visit.</p>
+      </div>
+      <div class="tools">
+        <div class="tabs" role="tablist" aria-label="Jewellery type" id="cats" data-testid="categories"></div>
+        <div class="filters">
+          <label class="sel"><span>Sort</span><select id="fSort" data-testid="sort"><option value="featured">Featured</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="weight-asc">Weight, light first</option></select></label>
+        </div>
+      </div>
+      <p class="sr" id="gridCount" aria-live="polite"></p>
+      <ul class="grid" id="grid" data-testid="catalogue"></ul>
+      <p class="empty" id="gridEmpty" hidden data-testid="catalogue-empty">No pieces match that. Try another purity or type.</p>
+    </div>
+  </section>
+
+  <section class="band alt" id="sell" aria-labelledby="sell-h">
+    <div class="wrap sell-in">
+      <div>
+        <div class="sec-head">
+          <h2 id="sell-h">Sell or exchange old gold</h2>
+          <p>Get an estimate from today's rate, then bring your gold in. We test its purity in front of you.</p>
+        </div>
+        <form class="card form" id="oldForm" novalidate data-testid="old-gold">
+          <div class="row2">
+            <div class="field"><label for="gWeight">Weight in grams</label><input id="gWeight" type="number" inputmode="decimal" min="0.1" max="2000" step="0.01" placeholder="e.g. 12.5" data-testid="old-weight"><p class="err" id="gWeightErr"></p></div>
+            <div class="field"><label for="gPurity">Purity</label><select id="gPurity" data-testid="old-purity"><option value="22">22K, hallmarked 916</option><option value="24">24K coin or bar</option><option value="18">18K, hallmarked 750</option><option value="unknown">Not sure</option></select></div>
+          </div>
+          <fieldset class="radios"><legend>What would you like to do?</legend>
+            <label><input type="radio" name="mode" value="exchange" checked data-testid="mode-exchange"> Exchange for new jewellery <small>Full value at today's rate</small></label>
+            <label><input type="radio" name="mode" value="cash" data-testid="mode-cash"> Sell for cash <small>A small deduction from today's value</small></label>
+          </fieldset>
+          <div class="estimate" id="oldOut" aria-live="polite" data-testid="old-estimate"><span>Enter a weight to see an estimate.</span></div>
+        </form>
+      </div>
+      <div>
+        <h3 class="h3">Book a visit</h3>
+        <p class="muted">For a valuation, or to see pieces in person. Visits take about 30 minutes.</p>
+        <form class="card form" id="bookForm" novalidate data-testid="booking-form">
+          <div class="field"><label for="bReason">Reason for visit</label><select id="bReason" data-testid="booking-reason"><option value="value">Value or sell old gold</option><option value="exchange">Exchange old gold for new</option><option value="buy">See jewellery in person</option><option value="bridal">Bridal consultation</option></select></div>
+          <div class="row2">
+            <div class="field"><label for="bDate">Date</label><input type="date" id="bDate" required data-testid="booking-date"><p class="err" id="bDateErr"></p></div>
+            <div class="field"><label for="bTime">Time</label><select id="bTime" required data-testid="booking-time"><option value="">Pick a date first</option></select><p class="err" id="bTimeErr"></p></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="bName">Name</label><input id="bName" autocomplete="name" required data-testid="booking-name"><p class="err" id="bNameErr"></p></div>
+            <div class="field"><label for="bPhone">Mobile number</label><input id="bPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required data-testid="booking-phone"><p class="err" id="bPhoneErr"></p></div>
+          </div>
+          <button class="btn primary wide" type="submit" data-testid="booking-submit">Request visit</button>
+          <p class="fine">Please bring a photo ID when selling old gold.</p>
+        </form>
+        <div class="card done" id="bookDone" hidden tabindex="-1" data-testid="booking-confirmation"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="trust-h">
+    <div class="wrap">
+      <div class="sec-head"><h2 id="trust-h">Why buy from us</h2></div>
+      <ul class="trust">
+        <li><b>916 hallmarked gold</b><span>Every piece carries the BIS hallmark and a 6-digit HUID you can check in the BIS Care app.</span></li>
+        <li><b>Today's rate, every day</b><span>Prices follow the day's 22K gold rate, so you always see what you'll pay.</span></li>
+        <li><b>Making charges up front</b><span>Each price shows the gold value, making charge and GST separately.</span></li>
+        <li><b>Old gold exchange</b><span>Bring old gold and turn it into new jewellery at today's value.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band alt" id="visit" aria-labelledby="visit-h">
+    <div class="wrap visit-in">
+      <div>
+        <div class="sec-head"><h2 id="visit-h">Visit the shop</h2></div>
+        <div id="contact" class="contact" data-testid="contact"></div>
+        <table class="hours" data-testid="hours-table"><caption class="sr">Opening hours</caption><tbody id="hours"></tbody></table>
+              </div>
+      <div class="visit-logo"><picture><source srcset="/assets/logo.webp" type="image/webp"><img src="/assets/logo.png" width="640" height="640" alt="" loading="lazy"></picture></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong>EN Mathura Gold Jewellery</strong> &middot; 916 hallmarked 22K gold.</p>
+    <p class="fine">&copy; <span id="yr">2026</span> EN Mathura Gold Jewellery. Website by <a href="https://veyra-automation.pages.dev/">VEYRA</a>.</p>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="bag" id="bag" aria-labelledby="bag-h" role="dialog" aria-modal="true" hidden data-testid="wishlist">
+  <div class="bag-head">
+    <h2 id="bag-h">Saved pieces</h2>
+    <button type="button" class="x" id="bagClose" aria-label="Close saved pieces">&times;</button>
+  </div>
+  <div class="bag-body" id="bagBody">
+    <ul class="bag-list" id="bagList" data-testid="wishlist-list"></ul>
+    <p class="empty" id="bagEmpty" data-testid="wishlist-empty">Nothing saved yet. Tap the heart on any piece to keep it here.</p>
+    <form id="holdForm" novalidate hidden data-testid="hold-form">
+      <div class="totals"><span>Today's total</span><strong id="bagTotal" data-testid="wishlist-total">₹0</strong></div>
+      <p class="fine">We'll keep these pieces ready at the counter for your visit. You pay only if you buy, at the rate on that day.</p>
+      <div class="field"><label for="hSlot">Visit time</label><select id="hSlot" required data-testid="hold-slot"></select><p class="err" id="hSlotErr"></p></div>
+      <div class="field"><label for="hName">Name</label><input id="hName" autocomplete="name" required data-testid="hold-name"><p class="err" id="hNameErr"></p></div>
+      <div class="field"><label for="hPhone">Mobile number</label><input id="hPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required data-testid="hold-phone"><p class="err" id="hPhoneErr"></p></div>
+      <button class="btn primary wide" type="submit" data-testid="hold-submit">Keep these ready for me</button>
+    </form>
+  </div>
+  <div class="bag-done" id="holdDone" hidden tabindex="-1" data-testid="hold-confirmation"></div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/shop.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
