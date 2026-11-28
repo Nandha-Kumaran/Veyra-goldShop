@@ -76,7 +76,7 @@ test.describe('Quality', () => {
 });
 
 test.describe('Colour themes', () => {
-  for (const theme of ['blush', 'classic', 'maroon', 'emerald']) {
+  for (const theme of ['blush', 'classic', 'maroon', 'emerald', 'peacock', 'shyam', 'pitambar', 'yamuna']) {
     test(`${theme} theme has no serious accessibility violations`, async ({ page }) => {
       await openAt(page, WED_11AM, { path: `/?theme=${theme}` });
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();

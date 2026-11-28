@@ -1,8 +1,8 @@
 (() => {
   'use strict';
-  // Preview other colour themes with ?theme=blush|classic|maroon|emerald
+  // Preview other colour themes with ?theme=blush|classic|maroon|emerald|peacock|shyam|pitambar
   const th = new URLSearchParams(location.search).get('theme');
-  if (/^(blush|classic|maroon|emerald)$/.test(th || '')) document.documentElement.dataset.theme = th;
+  if (/^(blush|classic|maroon|emerald|peacock|shyam|pitambar|yamuna)$/.test(th || '')) document.documentElement.dataset.theme = th;
   const S = window.SHOP;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
