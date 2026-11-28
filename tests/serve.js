@@ -9,7 +9,9 @@ const port = Number(process.env.PORT) || 4173;
 
 http.createServer((req, res) => {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  let file = path.join(root, url === '/' ? 'index.html' : url);
+  // Same rewrite as public/_redirects: category pages are served by index.html
+  const page = url === '/' || /^\/jewellery(\/[a-z-]+)?\/?$/.test(url) ? 'index.html' : url;
+  let file = path.join(root, page);
   if (!file.startsWith(root + path.sep) || false) file = '';
   fs.readFile(file, (err, body) => {
     if (err) {

@@ -26,22 +26,27 @@
 </div>
 
 <header class="top" id="top">
+  <div class="util">
+    <div class="wrap util-in">
+      <a class="rate-pill" href="/#rates" data-testid="rate-pill"><span class="coin" aria-hidden="true"></span>Gold 22K/1g <b id="ratePill">&hellip;</b></a>
+      <nav class="util-links" aria-label="Quick links"><a href="/#sell">Sell old gold</a><a href="/#book">Book a visit</a><a href="/#visit">Find us</a></nav>
+    </div>
+  </div>
   <div class="wrap top-in">
-    <a class="brand" href="#main" aria-label="EN Mathura Gold Jewellery, home">
+    <a class="brand" href="/" aria-label="EN Mathura Gold Jewellery, home">
       <img src="/assets/mark-128.webp" width="44" height="44" alt="">
       <span>Mathura <small>Gold Jewellery</small></span>
     </a>
-    <nav class="nav" aria-label="Main">
-      <a href="#rates">Gold rate</a>
-      <a href="#shop">Collection</a>
-      <a href="#sell">Sell or exchange</a>
-      <a href="#visit">Visit</a>
-    </nav>
+    <label class="search head-search"><span class="sr">Search jewellery</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="search" id="q" placeholder="Search for jewellery" autocomplete="off" data-testid="search">
+    </label>
     <button class="bag-btn" id="bagBtn" type="button" aria-controls="bag" aria-expanded="false" data-testid="wishlist-button">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
       <span class="sr">Saved pieces,</span><span class="bag-count" id="bagCount" data-testid="wishlist-count">0</span>
     </button>
   </div>
+  <nav class="catnav" aria-label="Shop by category"><div class="wrap catnav-in" id="catnav"></div></nav>
 </header>
 
 <main id="main">
@@ -83,19 +88,22 @@
 
   <section class="band" id="shop" aria-labelledby="shop-h">
     <div class="wrap">
-      <div class="sec-head">
-        <h2 id="shop-h">The collection</h2>
+      <div class="sec-head center">
+        <h2 id="shop-h" data-testid="shop-heading">The collection</h2>
         <p>All pieces are 22K (916) and priced at today's rate. Save the ones you like and we'll have them ready at the counter when you visit.</p>
       </div>
-      <div class="tools">
-        <div class="tabs" role="tablist" aria-label="Jewellery type" id="cats" data-testid="categories"></div>
-        <div class="filters">
-          <label class="sel"><span>Sort</span><select id="fSort" data-testid="sort"><option value="featured">Featured</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="weight-asc">Weight, light first</option></select></label>
+      <div class="tabs" role="tablist" aria-label="Jewellery type" id="cats" data-testid="categories"></div>
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="Filters">
+          <button type="button" class="fchip c1" data-tag="bridal" aria-pressed="false" data-testid="chip-bridal">Bridal</button>
+          <button type="button" class="fchip c2" data-tag="light" aria-pressed="false" data-testid="chip-light">Lightweight</button>
+          <button type="button" class="fchip c3" data-tag="stones" aria-pressed="false" data-testid="chip-stones">With stones</button>
         </div>
+        <label class="sel"><span>Sort</span><select id="fSort" data-testid="sort"><option value="featured">Featured</option><option value="price-asc">Price, low to high</option><option value="price-desc">Price, high to low</option><option value="weight-asc">Weight, light first</option></select></label>
       </div>
       <p class="sr" id="gridCount" aria-live="polite"></p>
       <ul class="grid" id="grid" data-testid="catalogue"></ul>
-      <p class="empty" id="gridEmpty" hidden data-testid="catalogue-empty">No pieces match that. Try another purity or type.</p>
+      <p class="empty" id="gridEmpty" hidden data-testid="catalogue-empty">No pieces match that. Try another search, filter or type.</p>
     </div>
   </section>
 
@@ -119,7 +127,7 @@
         </form>
       </div>
       <div>
-        <h3 class="h3">Book a visit</h3>
+        <h3 class="h3" id="book">Book a visit</h3>
         <p class="muted">For a valuation, or to see pieces in person. Visits take about 30 minutes.</p>
         <form class="card form" id="bookForm" novalidate data-testid="booking-form">
           <div class="field"><label for="bReason">Reason for visit</label><select id="bReason" data-testid="booking-reason"><option value="value">Value or sell old gold</option><option value="exchange">Exchange old gold for new</option><option value="buy">See jewellery in person</option><option value="bridal">Bridal consultation</option></select></div>

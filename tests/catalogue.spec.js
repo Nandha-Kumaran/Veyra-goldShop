@@ -54,3 +54,29 @@ test('sorts by price both ways', async ({ page }) => {
   prices = (await page.getByTestId('price').allTextContents()).map(priceOf);
   expect(prices).toEqual([...prices].sort((a, b) => b - a));
 });
+
+test('search finds pieces by name or type', async ({ page }) => {
+  await page.getByTestId('search').fill('jhumka');
+  await expect(pieces(page)).toHaveCount(1);
+  await page.getByTestId('search').fill('bangles');
+  await expect(pieces(page)).toHaveCount(3);
+  await page.getByTestId('search').fill('pizza');
+  await expect(page.getByTestId('catalogue-empty')).toBeVisible();
+});
+
+test('filter chips narrow the collection and combine', async ({ page }) => {
+  await page.getByTestId('chip-bridal').click();
+  await expect(page.getByTestId('chip-bridal')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pieces(page)).toHaveCount(4);
+  await page.getByTestId('chip-bridal').click();
+  await page.getByTestId('chip-stones').click();
+  await expect(pieces(page)).toHaveCount(2);
+});
+
+test('choosing a type updates the address bar and heading', async ({ page }) => {
+  await page.getByRole('tab', { name: 'Bangles' }).click();
+  await expect(page).toHaveURL(/\/jewellery\/bangles$/);
+  await expect(page.getByTestId('shop-heading')).toHaveText('Bangles');
+  await page.goBack();
+  await expect(pieces(page)).toHaveCount(15);
+});

@@ -74,3 +74,14 @@ test.describe('Quality', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page is missing.');
   });
 });
+
+test.describe('Colour themes', () => {
+  for (const theme of ['blush', 'classic', 'maroon', 'emerald']) {
+    test(`${theme} theme has no serious accessibility violations`, async ({ page }) => {
+      await openAt(page, WED_11AM, { path: `/?theme=${theme}` });
+      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      const serious = results.violations.filter(v => ['serious', 'critical'].includes(v.impact));
+      expect(serious.map(v => `${v.id}: ${v.nodes.slice(0, 3).map(n => n.target).join(', ')}`)).toEqual([]);
+    });
+  }
+});

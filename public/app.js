@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  // Preview other colour themes with ?theme=blush|classic|maroon|emerald
+  const th = new URLSearchParams(location.search).get('theme');
+  if (/^(blush|classic|maroon|emerald)$/.test(th || '')) document.documentElement.dataset.theme = th;
   const S = window.SHOP;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -92,12 +95,14 @@
   function renderRates() {
     const box = $('#rateBox');
     if (!S.rates) {
+      $('#ratePill').textContent = 'call us';
       box.innerHTML = `<p class="rate-down" data-testid="rate-unavailable">Today's rate isn't available right now. Please call or WhatsApp the shop for the rate.</p>`;
       $('#ratesAsOf').textContent = '';
       return;
     }
     const stamp = fmtStamp(S.rates.updated);
     $('#ratesAsOf').textContent = stamp ? `Updated ${stamp}. Every price on this page follows this rate.` : 'Every price on this page follows this rate.';
+    $('#ratePill').textContent = rupees(S.rates.k22);
     box.innerHTML = `<div class="rate-main"><small>22K gold (916), per gram</small><b data-testid="rate-k22">${rupees(S.rates.k22)}</b></div><div class="rate-sub"><small>1 sovereign (8 g)</small><b data-testid="rate-sovereign">${rupees(S.rates.k22 * 8)}</b></div>`;
   }
   function renderCalc() {
@@ -129,18 +134,37 @@
     byId = Object.fromEntries(priced.map(i => [i.id, i]));
   }
   priceItems();
-  const state = { cat: 'all', sort: 'featured' };
+  const catFromPath = () => { const m = location.pathname.match(/^\/jewellery\/([a-z-]+)\/?$/); return m && S.categories.some(c => c.id === m[1]) ? m[1] : 'all'; };
+  const state = { cat: catFromPath(), sort: 'featured', q: '', tags: new Set() };
+  const catName = id => (S.categories.find(c => c.id === id) || { name: 'The collection' }).name;
+  const catUrl = id => id === 'all' ? '/jewellery' : `/jewellery/${id}`;
   const SAVED_KEY = 'pj-saved-v1';
   let saved = [];
   try { saved = (JSON.parse(localStorage.getItem(SAVED_KEY)) || []).filter(id => byId[id]); } catch { saved = []; }
 
   function renderCats() {
     const cats = [{ id: 'all', name: 'All' }, ...S.categories];
-    $('#cats').innerHTML = cats.map(c => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id === state.cat}" tabindex="${c.id === state.cat ? 0 : -1}">${esc(c.name)}</button>`).join('');
+    const icon = { all: 'necklace', necklaces: 'necklace', bangles: 'bangle', earrings: 'jhumka', rings: 'ring', chains: 'chain', coins: 'coin' };
+    $('#cats').innerHTML = cats.map(c => `<button type="button" role="tab" data-cat="${c.id}" aria-selected="${c.id === state.cat}" tabindex="${c.id === state.cat ? 0 : -1}"><span class="cc" aria-hidden="true"><svg viewBox="0 0 84 64">${GRAD}${ICONS[icon[c.id] || 'coin']}</svg></span><span class="cn">${esc(c.name)}</span></button>`).join('');
+    $('#catnav').innerHTML = cats.map(c => `<a href="${catUrl(c.id)}" data-nav-cat="${c.id}"${c.id === state.cat ? ' aria-current="page"' : ''}>${c.id === 'all' ? 'All jewellery' : esc(c.name)}</a>`).join('') + '<a href="/#rates">Gold rate</a><a href="/#sell">Old gold</a>';
+    $('#shop-h').textContent = state.cat === 'all' ? 'The collection' : catName(state.cat);
+    document.title = state.cat === 'all' ? `${S.name} · 22K gold at today's rate` : `${catName(state.cat)} · ${S.name}`;
   }
+  function setCat(cat, push) {
+    state.cat = cat; renderCats(); renderGrid();
+    if (push && location.pathname !== catUrl(cat)) history.pushState({ cat }, '', catUrl(cat));
+  }
+  addEventListener('popstate', () => setCat(catFromPath(), false));
+  $('#catnav').addEventListener('click', e => {
+    const a = e.target.closest('[data-nav-cat]'); if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); setCat(a.dataset.navCat, true); $('#shop').scrollIntoView();
+  });
   const heart = it => `<button type="button" class="heart" data-save="${it.id}" aria-pressed="${saved.includes(it.id)}" aria-label="Save ${esc(it.name)}" data-testid="save-${it.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>`;
   function renderGrid() {
-    let list = priced.filter(it => (state.cat === 'all' || it.cat === state.cat) );
+    const q = state.q.trim().toLowerCase();
+    let list = priced.filter(it => (state.cat === 'all' || it.cat === state.cat) &&
+      [...state.tags].every(t => t === 'stones' ? it.stones > 0 : it.tags.includes(t)) &&
+      (!q || `${it.name} ${catName(it.cat)}`.toLowerCase().includes(q)));
     const tot = x => x.b ? x.b.total : x.weight;
     const sorts = { featured: (a, b) => a.order - b.order, 'price-asc': (a, b) => tot(a) - tot(b), 'price-desc': (a, b) => tot(b) - tot(a), 'weight-asc': (a, b) => a.weight - b.weight };
     list = list.sort(sorts[state.sort]);
@@ -157,7 +181,7 @@
   }
   $('#cats').addEventListener('click', e => {
     const b = e.target.closest('[data-cat]'); if (!b) return;
-    state.cat = b.dataset.cat; renderCats(); renderGrid();
+    setCat(b.dataset.cat, true);
     $(`#cats [data-cat="${state.cat}"]`).focus();
   });
   $('#cats').addEventListener('keydown', e => {
@@ -167,6 +191,17 @@
     tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length].click();
   });
   $('#fSort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+  document.querySelectorAll('.fchip').forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.tag, on = !state.tags.has(t);
+    on ? state.tags.add(t) : state.tags.delete(t);
+    b.setAttribute('aria-pressed', on); renderGrid();
+  }));
+  let qT;
+  $('#q').addEventListener('input', e => {
+    clearTimeout(qT);
+    qT = setTimeout(() => { state.q = e.target.value; renderGrid(); }, 150);
+  });
+  $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { state.q = e.target.value; renderGrid(); $('#shop').scrollIntoView(); } });
 
   /* ---------- saved pieces ---------- */
   const savedTotal = () => saved.reduce((a, id) => a + (byId[id].b ? byId[id].b.total : 0), 0);
@@ -372,6 +407,7 @@
   addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 8), { passive: true });
 
   function tickClock() { renderStatus(); renderHours(); initBookingDate(); }
+  if (state.cat !== 'all') requestAnimationFrame(() => $('#shop').scrollIntoView());
   renderContact(); renderCats(); renderGrid(); renderBag(); tickClock(); renderBookingTimes();
   loadRates().then(() => { priceItems(); renderRates(); renderCalc(); renderGrid(); renderBag(); renderOld(); document.body.dataset.rates = S.rates ? 'ready' : 'unavailable'; });
   setInterval(tickClock, 60000);
