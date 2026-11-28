@@ -33,7 +33,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:600;line-height:1.1;letter-spacing:
 .top.scrolled{border-color:var(--tint)}
 .top-in{display:flex;align-items:center;gap:16px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--disp);font-weight:700;font-size:24px;margin-right:auto}
-.brand img{width:44px;height:44px;border-radius:50%}
+.brand img{width:48px;height:48px}
 .brand span{font-family:Cinzel,var(--disp);font-weight:700;font-size:20px;letter-spacing:.04em;color:var(--brand-c);line-height:1}
 .brand small{display:block;font:600 9.5px var(--body);letter-spacing:.24em;text-transform:uppercase;color:var(--head-soft);margin-top:4px}
 .nav{display:none;gap:26px}
@@ -364,3 +364,8 @@ details.why .bd{margin-top:8px;font-size:14px}
   --dark:#14275e;--dark-2:#1b3f8f;--on-dark:#fff8e1;--on-dark-soft:#d4d9ee;--cream:#fffcf3;--paper:#fffefa;--sand:#fdf1cc;--line:#f1e1ab;--maroon:#1b3f8f;--ink:#121a3a;--soft:#545a74;--tint:rgba(27,63,143,.25)}
 [data-theme=yamuna] .rate-pill b{color:#14275e}
 .foot-logo{width:140px;height:auto;margin-bottom:14px}
+
+/* the logo now has its own outline and shadow, so no tile behind it */
+.hero-art img,.visit-logo img{mix-blend-mode:normal!important;border-radius:0!important;box-shadow:none!important}
+.visit-logo{box-shadow:none;border-radius:0}
+.hero-art{background:radial-gradient(closest-side,rgba(255,251,238,.95),rgba(255,251,238,.75) 60%,transparent)}
