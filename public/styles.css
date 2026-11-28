@@ -363,3 +363,4 @@ details.why .bd{margin-top:8px;font-size:14px}
   --hero-bg:var(--pattern-light),radial-gradient(ellipse at 80% 30%,#fff8de,#fde9a8 75%);--hero-fg:#14275e;--hero-soft:#4d5370;--hero-h:#14275e;--hero-ghost:#1b3f8f;--btn-bg:#1b3f8f;--btn-fg:#fffaeb;--logo-blend:normal;--logo-r:28px;--logo-sh:0 18px 40px rgba(20,39,94,.28);
   --dark:#14275e;--dark-2:#1b3f8f;--on-dark:#fff8e1;--on-dark-soft:#d4d9ee;--cream:#fffcf3;--paper:#fffefa;--sand:#fdf1cc;--line:#f1e1ab;--maroon:#1b3f8f;--ink:#121a3a;--soft:#545a74;--tint:rgba(27,63,143,.25)}
 [data-theme=yamuna] .rate-pill b{color:#14275e}
+.foot-logo{width:140px;height:auto;margin-bottom:14px}
