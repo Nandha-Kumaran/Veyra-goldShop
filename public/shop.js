@@ -32,6 +32,10 @@ window.SHOP = {
     6: [10 * 60, 20 * 60 + 30]
   },
 
+  // Product photos: put a square photo in public/assets/products/<id>.webp and add photo: true to that item.
+  // While photos are AI-generated rather than the shop's own pieces, this label shows under each one.
+  photoLabel: 'Design illustration',
+
   categories: [
     { id: 'necklaces', name: 'Necklaces' },
     { id: 'bangles', name: 'Bangles' },
@@ -44,25 +48,25 @@ window.SHOP = {
   // TODO: replace with the shop's real pieces and photos.
   // All pieces are 22K (916). weight in grams, making as a share of gold value, stones in rupees.
   items: [
-    { id: 'lakshmi-haram', cat: 'necklaces', name: 'Lakshmi temple haram', weight: 48.6, making: 0.16, stones: 0, icon: 'necklace', tags: ['bridal'] },
-    { id: 'mango-mala', cat: 'necklaces', name: 'Mango mala necklace', weight: 32.4, making: 0.14, stones: 0, icon: 'necklace', tags: ['bridal'] },
+    { id: 'lakshmi-haram', cat: 'necklaces', name: 'Lakshmi temple haram', weight: 48.6, making: 0.16, stones: 0, icon: 'haram', tags: ['bridal'] },
+    { id: 'mango-mala', cat: 'necklaces', name: 'Mango mala necklace', weight: 32.4, making: 0.14, stones: 0, icon: 'mangomala', tags: ['bridal'] },
     { id: 'kemp-choker', cat: 'necklaces', name: 'Kemp stone choker', weight: 24.8, making: 0.15, stones: 6500, icon: 'choker', tags: [] },
     { id: 'leaf-pendant', cat: 'necklaces', name: 'Leaf pendant with chain', weight: 6.2, making: 0.12, stones: 0, icon: 'pendant', tags: ['light'] },
 
     { id: 'plain-bangles', cat: 'bangles', name: 'Plain bangles, pair', weight: 20.1, making: 0.08, stones: 0, icon: 'bangle', tags: [] },
-    { id: 'peacock-kada', cat: 'bangles', name: 'Peacock kada', weight: 28.3, making: 0.13, stones: 0, icon: 'bangle', tags: ['bridal'] },
-    { id: 'kids-bangles', cat: 'bangles', name: "Children's bangles, pair", weight: 8.0, making: 0.1, stones: 0, icon: 'bangle', tags: ['light'] },
+    { id: 'peacock-kada', cat: 'bangles', name: 'Peacock kada', weight: 28.3, making: 0.13, stones: 0, icon: 'kada', tags: ['bridal'] },
+    { id: 'kids-bangles', cat: 'bangles', name: "Children's bangles, pair", weight: 8.0, making: 0.1, stones: 0, icon: 'kidbangle', tags: ['light'] },
 
     { id: 'jhumka', cat: 'earrings', name: 'Classic jhumkas', weight: 9.6, making: 0.14, stones: 0, icon: 'jhumka', tags: [] },
     { id: 'studs', cat: 'earrings', name: 'Everyday studs', weight: 2.4, making: 0.12, stones: 0, icon: 'stud', tags: ['light'] },
 
-    { id: 'navaratna-ring', cat: 'rings', name: 'Navaratna ring', weight: 5.2, making: 0.12, stones: 3200, icon: 'ring', tags: [] },
+    { id: 'navaratna-ring', cat: 'rings', name: 'Navaratna ring', weight: 5.2, making: 0.12, stones: 3200, icon: 'navaratna', tags: [] },
     { id: 'band-ring', cat: 'rings', name: 'Plain band ring', weight: 3.8, making: 0.08, stones: 0, icon: 'ring', tags: ['light'] },
 
-    { id: 'rope-chain', cat: 'chains', name: 'Rope chain, 20 inch', weight: 16.0, making: 0.07, stones: 0, icon: 'chain', tags: [] },
-    { id: 'thali-chain', cat: 'chains', name: 'Thali chain, 24 inch', weight: 24.0, making: 0.07, stones: 0, icon: 'chain', tags: ['bridal'] },
+    { id: 'rope-chain', cat: 'chains', name: 'Rope chain, 20 inch', weight: 16.0, making: 0.07, stones: 0, icon: 'rope', tags: [] },
+    { id: 'thali-chain', cat: 'chains', name: 'Thali chain, 24 inch', weight: 24.0, making: 0.07, stones: 0, icon: 'thali', tags: ['bridal'] },
 
-    { id: 'coin-8g', cat: 'coins', name: 'Lakshmi coin, 1 sovereign (8 g)', weight: 8.0, making: 0.03, stones: 0, icon: 'coin', tags: [] },
+    { id: 'coin-8g', cat: 'coins', name: 'Lakshmi coin, 1 sovereign (8 g)', weight: 8.0, making: 0.03, stones: 0, icon: 'coinlakshmi', tags: [] },
     { id: 'coin-1g', cat: 'coins', name: 'Gold coin, 1 g', weight: 1.0, making: 0.05, stones: 0, icon: 'coin', tags: ['light'] }
   ]
 };

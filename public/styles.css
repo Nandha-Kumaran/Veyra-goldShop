@@ -369,3 +369,6 @@ details.why .bd{margin-top:8px;font-size:14px}
 .hero-art img,.visit-logo img{mix-blend-mode:normal!important;border-radius:0!important;box-shadow:none!important}
 .visit-logo{box-shadow:none;border-radius:0}
 .hero-art{background:radial-gradient(closest-side,rgba(255,251,238,.95),rgba(255,251,238,.75) 60%,transparent)}
+.piece .ic.photo{display:block;position:relative;margin:0;overflow:hidden;background:#f6efe2;aspect-ratio:1/1}
+.piece .ic.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.piece .ic.photo figcaption{position:absolute;left:8px;bottom:8px;padding:3px 8px;border-radius:999px;background:rgba(255,253,248,.9);color:#5e4636;font-size:11px;font-weight:600}
