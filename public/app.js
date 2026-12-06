@@ -81,7 +81,8 @@
     const r = await res.json();
     const k22 = Number(r.k22);
     if (!(k22 > 1000 && k22 < 100000)) throw new Error('bad rate');
-    return { k22, updated: r.updated, source: r.source || 'shop' };
+    const k24 = Number(r.k24);
+    return { k22, k24: k24 > 1000 && k24 < 100000 ? k24 : undefined, updated: r.updated, source: r.source || 'shop' };
   }
   async function loadRates() {
     let r = null;
@@ -90,7 +91,7 @@
       try { r = await getRate(url); break; } catch (e) { /* try the next source */ }
     }
     // 24K and 18K follow from the 22K (916) rate by fineness, for old gold estimates
-    S.rates = r && { ...r, k24: Math.round(r.k22 * 24 / 22), k18: Math.round(r.k22 * 750 / 916) };
+    S.rates = r && { ...r, k24: r.k24 || Math.round(r.k22 * 24 / 22), k24live: !!r.k24, k18: Math.round(r.k22 * 750 / 916) };
   }
   function renderRates() {
     const box = $('#rateBox');
@@ -101,9 +102,10 @@
       return;
     }
     const stamp = fmtStamp(S.rates.updated);
-    $('#ratesAsOf').textContent = stamp ? `Updated ${stamp}. Every price on this page follows this rate.` : 'Every price on this page follows this rate.';
+    const src = { chennai: 'Chennai gold rate', shop: "Today's rate set by the shop", market: 'Market gold rate' }[S.rates.source] || "Today's rate";
+    $('#ratesAsOf').textContent = `${src}${stamp ? `, updated ${stamp}` : ''}. Every price on this page follows the 22K rate.`;
     $('#ratePill').textContent = rupees(S.rates.k22);
-    box.innerHTML = `<div class="rate-main"><small>22K gold (916), per gram</small><b data-testid="rate-k22">${rupees(S.rates.k22)}</b></div><div class="rate-sub"><small>1 sovereign (8 g)</small><b data-testid="rate-sovereign">${rupees(S.rates.k22 * 8)}</b></div>`;
+    box.innerHTML = `<div class="rate-main"><small>22K gold (916), per gram</small><b data-testid="rate-k22">${rupees(S.rates.k22)}</b></div><div class="rate-sub"><small>24K gold (999), per gram</small><b data-testid="rate-k24">${rupees(S.rates.k24)}</b></div><div class="rate-sub"><small>22K, 1 sovereign (8 g)</small><b data-testid="rate-sovereign">${rupees(S.rates.k22 * 8)}</b></div>`;
   }
   function renderCalc() {
     const w = parseFloat($('#cWeight').value), p = 'k22', m = parseFloat($('#cMaking').value);

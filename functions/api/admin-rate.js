@@ -14,7 +14,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
-    if (body.action === 'set') await setOverride(env, Number(body.k22));
+    if (body.action === 'set') await setOverride(env, Number(body.k22), new Date(), body.k24 ? Number(body.k24) : undefined);
     else if (body.action === 'clear') await clearOverride(env);
     else return json({ error: 'Unknown action.' }, 400);
   } catch (err) {

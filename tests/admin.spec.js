@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('shows the rate the website is using', async ({ page }) => {
-  await expect(page.getByTestId('admin-current')).toContainText('₹11,635 a gram, the market rate');
+  await expect(page.getByTestId('admin-current')).toContainText('₹11,635 a gram for 22K, the market rate');
 });
 
 test('is hidden from search engines', async ({ page }) => {
@@ -46,11 +46,11 @@ test("sets the shop's own rate for today", async ({ page }) => {
   await page.getByTestId('admin-rate').fill('11700');
   await page.getByTestId('admin-set').click();
   await expect(page.getByTestId('admin-msg')).toHaveText('Saved. The website now shows your rate.');
-  await expect(page.getByTestId('admin-current')).toContainText('₹11,700 a gram, your rate for today');
+  await expect(page.getByTestId('admin-current')).toContainText('₹11,700 a gram for 22K, your rate for today');
 });
 
 test('can go back to the market rate', async ({ page }) => {
   await page.getByTestId('admin-pin').fill('2468');
   await page.getByTestId('admin-clear').click();
-  await expect(page.getByTestId('admin-msg')).toHaveText('Done. The website now shows the market rate.');
+  await expect(page.getByTestId('admin-msg')).toHaveText('Done. The website now shows the feed rate again.');
 });

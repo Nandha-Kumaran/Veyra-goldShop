@@ -9,7 +9,9 @@ test.describe('With a rate from the rate service', () => {
   test("shows today's 22K rate per gram and per sovereign", async ({ page }) => {
     await expect(page.getByTestId('rate-k22')).toHaveText('₹11,900');
     await expect(page.getByTestId('rate-sovereign')).toHaveText('₹95,200');
-    await expect(page.getByTestId('rates-as-of')).toContainText('Updated Wed 2 Dec, 9:30 am');
+    await expect(page.getByTestId('rates-as-of')).toContainText("Today's rate set by the shop, updated Wed 2 Dec, 9:30 am");
+    // no 24K from the service, so it follows from 22K by fineness: 11,900 x 24/22
+    await expect(page.getByTestId('rate-k24')).toHaveText('₹12,982');
   });
 
   test('price calculator shows gold, making and GST', async ({ page }) => {
@@ -32,6 +34,13 @@ test.describe('With a rate from the rate service', () => {
     await page.getByTestId('calc-weight').fill('');
     await expect(page.getByTestId('calc-breakdown')).toContainText('Enter a weight');
   });
+});
+
+test('shows the Chennai 22K and 24K rates from the rate service', async ({ page }) => {
+  await openAt(page, WED_11AM, { rate: { k22: 11720, k24: 12786, updated: '2026-12-02T09:30:00+05:30', source: 'chennai' } });
+  await expect(page.getByTestId('rate-k22')).toHaveText('₹11,720');
+  await expect(page.getByTestId('rate-k24')).toHaveText('₹12,786');
+  await expect(page.getByTestId('rates-as-of')).toContainText('Chennai gold rate, updated Wed 2 Dec, 9:30 am');
 });
 
 test('a different rate changes every price on the page', async ({ page }) => {

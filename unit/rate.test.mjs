@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { currentRate, setOverride, clearOverride, istDate, pinMatches, CACHE_HOURS } from '../lib/rate.js';
 
+const chennaiFeed = (r22, r24, seen = {}) => async (url) => { seen.url = url; return new Response(JSON.stringify({ success: true, base: 'INR', unit: 'per gram', rates: { 'CHEN-22k': r22, 'CHEN-24k': r24 } })); };
+
 function memoryKV() {
   const m = new Map();
   return {
@@ -77,4 +79,31 @@ test('PIN check', () => {
   assert.equal(pinMatches('24680', '2468'), false);
   assert.equal(pinMatches('', ''), false);
   assert.equal(pinMatches('x', undefined), false);
+});
+
+test('uses the Chennai feed when a Metals-API key is set', async () => {
+  const seen = {};
+  const r = await currentRate({ RATES: memoryKV(), METALS_API_KEY: 'k', GOLDAPI_KEY: 'g' }, { fetchImpl: chennaiFeed(11720, 12786, seen) });
+  assert.deepEqual([r.k22, r.k24, r.source], [11720, 12786, 'chennai']);
+  assert.match(seen.url, /gold-price-india\?access_key=k&symbols=CHEN-22k,CHEN-24k$/);
+});
+
+test('RATE_SOURCE can force the market feed', async () => {
+  const r = await currentRate({ RATES: memoryKV(), METALS_API_KEY: 'k', GOLDAPI_KEY: 'g', RATE_SOURCE: 'market' }, { fetchImpl: feed(11000) });
+  assert.equal(r.source, 'market');
+});
+
+test('a refused Chennai request falls back to the last rate', async () => {
+  const e = { RATES: memoryKV(), METALS_API_KEY: 'k' }, t0 = new Date('2026-12-06T03:00:00Z');
+  await currentRate(e, { now: t0, fetchImpl: chennaiFeed(11720, 12786) });
+  const refused = async () => new Response(JSON.stringify({ success: false, error: { code: 101 } }));
+  const r = await currentRate(e, { now: new Date(+t0 + 24 * 3600e3), fetchImpl: refused });
+  assert.deepEqual([r.k22, r.source, r.stale], [11720, 'chennai', true]);
+});
+
+test('shop override can include a 24K rate', async () => {
+  const e = env(), now = new Date('2026-12-06T04:00:00Z');
+  await setOverride(e, 11750, now, 12820);
+  const r = await currentRate(e, { now, fetchImpl: feed(11000) });
+  assert.deepEqual([r.k22, r.k24, r.source], [11750, 12820, 'shop']);
 });
