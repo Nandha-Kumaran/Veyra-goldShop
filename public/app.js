@@ -69,12 +69,9 @@
     `<dt class="tot">Total</dt><dd class="tot" data-testid="breakdown-total">${rupees(b.total)}</dd>`;
 
   /* ---------- rates and calculator ---------- */
-  const fmtStamp = iso => {
-    const d = new Date(iso);
-    if (isNaN(d)) return '';
-    const p = Object.fromEntries(fmtParts.formatToParts(d).map(x => [x.type, x.value]));
-    return `${niceDate(`${p.year}-${p.month}-${p.day}`)}, ${fmtTime(+p.hour * 60 + +p.minute)}`;
-  };
+  const istParts = iso => { const d = new Date(iso); return isNaN(d) ? null : Object.fromEntries(fmtParts.formatToParts(d).map(x => [x.type, x.value])); };
+  const rateDay = iso => { const p = istParts(iso); return p ? `${p.year}-${p.month}-${p.day}` : ''; };
+  const fmtStamp = iso => { const p = istParts(iso); return p ? `${niceDate(rateDay(iso))}, ${fmtTime(+p.hour * 60 + +p.minute)}` : ''; };
   async function getRate(url) {
     const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) throw new Error(res.status);
@@ -82,7 +79,7 @@
     const k22 = Number(r.k22);
     if (!(k22 > 1000 && k22 < 100000)) throw new Error('bad rate');
     const k24 = Number(r.k24);
-    return { k22, k24: k24 > 1000 && k24 < 100000 ? k24 : undefined, updated: r.updated, source: r.source || 'shop' };
+    return { k22, k24: k24 > 1000 && k24 < 100000 ? k24 : undefined, updated: r.updated, source: r.source || 'saved' };
   }
   async function loadRates() {
     let r = null;
@@ -101,9 +98,13 @@
       $('#ratesAsOf').textContent = '';
       return;
     }
-    const stamp = fmtStamp(S.rates.updated);
-    const src = { chennai: 'Chennai gold rate', shop: "Today's rate set by the shop", market: 'Market gold rate' }[S.rates.source] || "Today's rate";
-    $('#ratesAsOf').textContent = `${src}${stamp ? `, updated ${stamp}` : ''}. Every price on this page follows the 22K rate.`;
+    // The shop types the morning Chennai rate on /admin.html. If it hasn't yet, the service sends an estimate from the market rate.
+    const stamp = fmtStamp(S.rates.updated), src = S.rates.source;
+    let about;
+    if (rateDay(S.rates.updated) !== shopNow().ymd) about = stamp ? `Gold rate from ${stamp}. Today's rate may be different, so please check with the shop.` : "Please check today's rate with the shop.";
+    else if (src === 'market') about = `Estimated market gold rate, updated ${stamp}. Today's Chennai rate may differ slightly.`;
+    else about = `Today's ${src === 'shop' || src === 'chennai' ? 'Chennai ' : ''}gold rate, updated ${stamp}.`;
+    $('#ratesAsOf').textContent = `${about} Every price on this page follows the 22K rate.`;
     $('#ratePill').textContent = rupees(S.rates.k22);
     box.innerHTML = `<div class="rate-main"><small>22K gold (916), per gram</small><b data-testid="rate-k22">${rupees(S.rates.k22)}</b></div><div class="rate-sub"><small>24K gold (999), per gram</small><b data-testid="rate-k24">${rupees(S.rates.k24)}</b></div><div class="rate-sub"><small>22K, 1 sovereign (8 g)</small><b data-testid="rate-sovereign">${rupees(S.rates.k22 * 8)}</b></div>`;
   }

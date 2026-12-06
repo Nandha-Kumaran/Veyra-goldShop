@@ -9,7 +9,7 @@ test.describe('With a rate from the rate service', () => {
   test("shows today's 22K rate per gram and per sovereign", async ({ page }) => {
     await expect(page.getByTestId('rate-k22')).toHaveText('₹11,900');
     await expect(page.getByTestId('rate-sovereign')).toHaveText('₹95,200');
-    await expect(page.getByTestId('rates-as-of')).toContainText("Today's rate set by the shop, updated Wed 2 Dec, 9:30 am");
+    await expect(page.getByTestId('rates-as-of')).toContainText("Today's Chennai gold rate, updated Wed 2 Dec, 9:30 am.");
     // no 24K from the service, so it follows from 22K by fineness: 11,900 x 24/22
     await expect(page.getByTestId('rate-k24')).toHaveText('₹12,982');
   });
@@ -40,7 +40,19 @@ test('shows the Chennai 22K and 24K rates from the rate service', async ({ page 
   await openAt(page, WED_11AM, { rate: { k22: 11720, k24: 12786, updated: '2026-12-02T09:30:00+05:30', source: 'chennai' } });
   await expect(page.getByTestId('rate-k22')).toHaveText('₹11,720');
   await expect(page.getByTestId('rate-k24')).toHaveText('₹12,786');
-  await expect(page.getByTestId('rates-as-of')).toContainText('Chennai gold rate, updated Wed 2 Dec, 9:30 am');
+  await expect(page.getByTestId('rates-as-of')).toContainText("Today's Chennai gold rate, updated Wed 2 Dec, 9:30 am.");
+});
+
+test('a market estimate is labelled as one when the shop has not set the Chennai rate', async ({ page }) => {
+  await openAt(page, WED_11AM, { rate: { k22: 12000, updated: '2026-12-02T09:30:00+05:30', source: 'market' } });
+  await expect(page.getByTestId('rates-as-of')).toContainText("Estimated market gold rate, updated Wed 2 Dec, 9:30 am. Today's Chennai rate may differ slightly.");
+  await expect(page.getByTestId('rates-as-of')).not.toContainText("Today's Chennai gold rate");
+});
+
+test("a rate from an earlier day is not called today's rate", async ({ page }) => {
+  await openAt(page, WED_11AM, { rate: { k22: 11800, updated: '2026-11-30T09:30:00+05:30', source: 'market', stale: true } });
+  await expect(page.getByTestId('rate-k22')).toHaveText('₹11,800');
+  await expect(page.getByTestId('rates-as-of')).toContainText("Gold rate from Mon 30 Nov, 9:30 am. Today's rate may be different, so please check with the shop.");
 });
 
 test('a different rate changes every price on the page', async ({ page }) => {
@@ -54,6 +66,7 @@ test('falls back to the saved rate file when the rate service is down', async ({
   await page.route('**/rates.json', route => route.fulfill({ json: { k22: 11635, updated: '2026-12-02T08:00:00+05:30' } }));
   await openAt(page, WED_11AM, { rate: null });
   await expect(page.getByTestId('rate-k22')).toHaveText('₹11,635');
+  await expect(page.getByTestId('rates-as-of')).toContainText("Today's gold rate, updated Wed 2 Dec, 8:00 am.");
 });
 
 test('shows "price on request" when no rate is available at all', async ({ page }) => {

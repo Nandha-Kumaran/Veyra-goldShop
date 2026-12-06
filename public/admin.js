@@ -4,8 +4,10 @@
   const when = iso => new Date(iso).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   function show(r) {
     if (!r || !r.k22) { $('#now').textContent = "The rate service isn't answering right now."; return; }
-    const src = r.source === 'shop' ? 'your rate for today' : r.source === 'chennai' ? 'the Chennai rate' : 'the market rate';
-    $('#now').textContent = `The website shows ${inr(r.k22)} a gram for 22K${r.k24 ? ` and ${inr(r.k24)} for 24K` : ''}, ${src}, updated ${when(r.updated)}.`;
+    const rate = `${inr(r.k22)} a gram for 22K${r.k24 ? ` and ${inr(r.k24)} for 24K` : ''}`;
+    $('#now').textContent = r.source === 'shop'
+      ? `The website shows your Chennai rate for today: ${rate}, saved ${when(r.updated)}.`
+      : `You haven't set today's Chennai rate yet. The website shows ${r.source === 'chennai' ? 'the Chennai rate from the rate feed' : 'an estimate from the market rate'}: ${rate}, updated ${when(r.updated)}.`;
   }
   function msg(text, ok) { const m = $('#msg'); m.textContent = text; m.classList.toggle('ok', !!ok); }
   async function send(body) {
@@ -14,7 +16,7 @@
     const res = await fetch('/api/admin-rate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin, ...body }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { msg(data.error || 'Something went wrong. Please try again.'); return; }
-    show(data); msg(body.action === 'set' ? 'Saved. The website now shows your rate.' : 'Done. The website now shows the feed rate again.', true);
+    show(data); msg(body.action === 'set' ? 'Saved. The website now shows your Chennai rate.' : 'Done. Your rate for today is cleared.', true);
   }
   $('#rateForm').addEventListener('submit', e => {
     e.preventDefault();
