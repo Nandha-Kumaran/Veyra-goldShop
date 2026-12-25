@@ -13,9 +13,9 @@ test.describe('Branding', () => {
     await expect(page.getByText('Ponnolir')).toHaveCount(0);
   });
 
-  test('links to the VEYRA site in the footer', async ({ page }) => {
+  test('links to the Nivrelo site in the footer', async ({ page }) => {
     await openAt(page, WED_11AM);
-    await expect(page.locator('footer').getByRole('link', { name: 'VEYRA' })).toHaveAttribute('href', /veyra-automation\.pages\.dev/);
+    await expect(page.locator('footer').getByRole('link', { name: 'Nivrelo' })).toHaveAttribute('href', /nivrelo\.pages\.dev/);
   });
 });
 

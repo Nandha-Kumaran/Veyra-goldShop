@@ -78,4 +78,4 @@ The Playwright suite checks price maths at different rates, the rate fallbacks, 
 
 ## Author
 
-Designed, built and tested by Nandha Kumar, Founder of [VEYRA](https://veyra-automation.pages.dev) ([@Nandha-Kumaran](https://github.com/Nandha-Kumaran)).
+Designed, built and tested by Nandha Kumar, Founder of [Nivrelo](https://nivrelo.pages.dev) ([@Nandha-Kumaran](https://github.com/Nandha-Kumaran)).
