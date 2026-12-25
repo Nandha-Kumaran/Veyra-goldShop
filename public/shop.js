@@ -11,7 +11,7 @@ window.SHOP = {
     address: '18, Forest Rd, NRT Nagar, Theni, Tamil Nadu 625531',
     mapsUrl: null,        // Google Maps share link
     phone: '+91 90438 88938',
-    whatsapp: null        // TODO: confirm. Digits only with country code, e.g. '919876543210'
+    whatsapp: '919043888938'  // digits only with country code, e.g. '919876543210'
   },
 
   gst: 0.03,              // GST on gold jewellery: 3% of gold value plus making charges

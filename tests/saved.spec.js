@@ -73,15 +73,10 @@ test('holding pieces shows a confirmation', async ({ page }) => {
   await page.getByTestId('hold-phone').fill('+91 98765 43210');
   await page.getByTestId('hold-submit').click();
   await expect(page.getByTestId('hold-confirmation')).toContainText('Thanks, Meena. 2 pieces will be kept ready for your visit today, 4:30 pm.');
-  await expect(page.getByTestId('send-pending')).toBeVisible();
+  await expect(page.getByTestId('send-whatsapp')).toBeVisible();
 });
 
-test('with a WhatsApp number, the request opens WhatsApp with the details filled in', async ({ page }) => {
-  await page.route('**/shop.js', async route => {
-    const res = await route.fetch();
-    const body = (await res.text()).replace('whatsapp: null', "whatsapp: '919876543210'");
-    await route.fulfill({ response: res, body });
-  });
+test('the request opens WhatsApp with the details filled in', async ({ page }) => {
   await openAt(page, WED_11AM);
   await page.getByTestId('save-jhumka').click();
   await page.getByTestId('wishlist-button').click();
@@ -91,11 +86,11 @@ test('with a WhatsApp number, the request opens WhatsApp with the details filled
   await page.getByTestId('hold-submit').click();
   const link = page.getByTestId('send-whatsapp');
   const href = await link.getAttribute('href');
-  expect(href).toMatch(/^https:\/\/wa\.me\/919876543210\?text=/);
+  expect(href).toMatch(/^https:\/\/wa\.me\/919043888938\?text=/);
   const text = decodeURIComponent(href.split('text=')[1]);
   expect(text).toContain('Classic jhumkas (9.60 g)');
   expect(text).toContain('Name: Meena');
-  await expect(page.locator('#contact').getByRole('link', { name: 'WhatsApp us' })).toHaveAttribute('href', 'https://wa.me/919876543210');
+  await expect(page.locator('#contact').getByRole('link', { name: 'WhatsApp us' })).toHaveAttribute('href', 'https://wa.me/919043888938');
 });
 
 test('Escape closes the drawer and returns focus', async ({ page }) => {

@@ -68,7 +68,7 @@ test.describe('Visit booking', () => {
     await page.getByTestId('booking-phone').fill('98765 43210');
     await page.getByTestId('booking-submit').click();
     await expect(page.getByTestId('booking-confirmation')).toContainText("We'll see you on Sat 5 Dec at 5:30 pm to exchange old gold for new.");
-    await expect(page.getByTestId('send-pending')).toBeVisible();
+    await expect(page.getByTestId('send-whatsapp')).toHaveAttribute('href', /^https:\/\/wa\.me\/919043888938\?text=.*Sat%205%20Dec/);
     await page.getByRole('button', { name: 'Book another visit' }).click();
     await expect(page.getByTestId('booking-form')).toBeVisible();
   });

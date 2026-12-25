@@ -2,7 +2,7 @@
 
 The website for **EN Mathura Gold Jewellery**. Every price on the site follows today's Chennai 22K (916) gold rate.
 
-> **Status: preview.** The shop's WhatsApp number, old gold rates and real catalogue are still to come. Placeholders are marked `TODO` in [`public/shop.js`](public/shop.js).
+> **Status: preview.** The shop's old gold rates and real catalogue are still to come. Placeholders are marked `TODO` in [`public/shop.js`](public/shop.js).
 
 ## What it does
 
