@@ -36,13 +36,13 @@ test.describe('Visit booking', () => {
   test('today only offers times from an hour ahead', async ({ page }) => {
     await page.getByTestId('booking-date').fill('2026-12-02');
     await expect(times(page).nth(1)).toHaveText('12:00 pm');
-    await expect(times(page).last()).toHaveText('8:00 pm');
+    await expect(times(page).last()).toHaveText('6:30 pm');
   });
 
   test('Sunday has shorter hours', async ({ page }) => {
     await page.getByTestId('booking-date').fill('2026-12-06');
     await expect(times(page).nth(1)).toHaveText('10:00 am');
-    await expect(times(page).last()).toHaveText('1:30 pm');
+    await expect(times(page).last()).toHaveText('5:30 pm');
   });
 
   test('past dates and dates over 30 days ahead are refused', async ({ page }) => {

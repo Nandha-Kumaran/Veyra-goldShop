@@ -44,10 +44,10 @@ test('visit times start an hour ahead and cover three open days', async ({ page 
 });
 
 test("after Sunday's early close, visits start tomorrow morning", async ({ page }) => {
-  await openAt(page, '2026-12-06T15:00:00');
+  await openAt(page, '2026-12-06T18:30:00');
   await page.getByTestId('save-studs').click();
   await page.getByTestId('wishlist-button').click();
-  await expect(page.getByTestId('hold-slot').locator('option').nth(1)).toHaveText('Tomorrow, 10:00 am');
+  await expect(page.getByTestId('hold-slot').locator('option').nth(1)).toHaveText('Tomorrow, 9:00 am');
 });
 
 test('hold form explains what is missing', async ({ page }) => {

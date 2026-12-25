@@ -7,12 +7,11 @@ window.SHOP = {
   ratesUrl: '/api/rate',       // live rate: shop override, else market feed
   fallbackRatesUrl: '/rates.json',  // used only if the rate service is down
 
-  // TODO: confirm with the shop
   contact: {
-    address: null,        // e.g. '12, Main Road, Town, District 600000'
+    address: '18, Forest Rd, NRT Nagar, Theni, Tamil Nadu 625531',
     mapsUrl: null,        // Google Maps share link
-    phone: null,          // e.g. '+91 98765 43210'
-    whatsapp: null        // digits only with country code, e.g. '919876543210'
+    phone: '+91 90438 88938',
+    whatsapp: null        // TODO: confirm. Digits only with country code, e.g. '919876543210'
   },
 
   gst: 0.03,              // GST on gold jewellery: 3% of gold value plus making charges
@@ -21,15 +20,15 @@ window.SHOP = {
     cash: 0.97            // TODO: confirm. Old gold sold for cash, share of value paid
   },
 
-  // TODO: confirm. 0 = Sunday ... 6 = Saturday. Minutes after midnight, or null when closed.
+  // 0 = Sunday ... 6 = Saturday. Minutes after midnight, or null when closed.
   hours: {
-    0: [10 * 60, 14 * 60],
-    1: [10 * 60, 20 * 60 + 30],
-    2: [10 * 60, 20 * 60 + 30],
-    3: [10 * 60, 20 * 60 + 30],
-    4: [10 * 60, 20 * 60 + 30],
-    5: [10 * 60, 20 * 60 + 30],
-    6: [10 * 60, 20 * 60 + 30]
+    0: [10 * 60, 18 * 60],
+    1: [9 * 60, 19 * 60],
+    2: [9 * 60, 19 * 60],
+    3: [9 * 60, 19 * 60],
+    4: [9 * 60, 19 * 60],
+    5: [9 * 60, 19 * 60],
+    6: [9 * 60, 19 * 60]
   },
 
   // Product photos: put a square photo in public/assets/products/<id>.webp and add photo: true to that item.
