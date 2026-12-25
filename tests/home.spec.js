@@ -22,27 +22,35 @@ test.describe('Branding', () => {
 test.describe('Opening hours', () => {
   test('shows open now during opening hours', async ({ page }) => {
     await openAt(page, WED_11AM);
-    await expect(page.getByTestId('open-status')).toHaveText('Open now · closes at 8:30 pm');
+    await expect(page.getByTestId('open-status')).toHaveText('Open now · closes at 7:00 pm');
     await expect(page.locator('#hours tr.today th')).toContainText('Wednesday');
   });
 
   test('shows when it opens later today before opening time', async ({ page }) => {
     await openAt(page, '2026-12-02T08:15:00');
-    await expect(page.getByTestId('open-status')).toHaveText('Closed · opens today at 10:00 am');
+    await expect(page.getByTestId('open-status')).toHaveText('Closed · opens today at 9:00 am');
   });
 
   test("shows tomorrow's opening after Sunday's early close", async ({ page }) => {
-    await openAt(page, '2026-12-06T15:00:00');
-    await expect(page.getByTestId('open-status')).toHaveText('Closed · opens tomorrow at 10:00 am');
-    await expect(page.locator('#hours tr.today td')).toHaveText('10:00 am – 2:00 pm');
+    await openAt(page, '2026-12-06T18:30:00');
+    await expect(page.getByTestId('open-status')).toHaveText('Closed · opens tomorrow at 9:00 am');
+    await expect(page.locator('#hours tr.today td')).toHaveText('10:00 am – 6:00 pm');
   });
 
   test('uses shop time even when the visitor is in another time zone', async ({ browser }) => {
     const ctx = await browser.newContext({ timezoneId: 'America/New_York' });
     const page = await ctx.newPage();
     await openAt(page, WED_11AM); // 00:30 in New York, but 11:00 in Chennai
-    await expect(page.getByTestId('open-status')).toHaveText('Open now · closes at 8:30 pm');
+    await expect(page.getByTestId('open-status')).toHaveText('Open now · closes at 7:00 pm');
     await ctx.close();
+  });
+});
+
+test.describe('Contact', () => {
+  test('shows the shop address and a phone link', async ({ page }) => {
+    await openAt(page, WED_11AM);
+    await expect(page.getByTestId('address')).toHaveText('18, Forest Rd, NRT Nagar, Theni, Tamil Nadu 625531');
+    await expect(page.getByTestId('contact').getByRole('link', { name: 'Call +91 90438 88938' })).toHaveAttribute('href', 'tel:+919043888938');
   });
 });
 
